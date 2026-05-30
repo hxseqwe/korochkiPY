@@ -16,7 +16,7 @@
                     <th>Дата начала</th>
                     <th>Способ оплаты</th>
                     <th>Статус</th>
-                </tr>
+                    <th>Обратная связь (Отзыв)</th> </tr>
             </thead>
             <tbody>
                 {% for req in requests %}
@@ -25,6 +25,38 @@
                     <td>{{ req['date'] }}</td>
                     <td>{{ req['pay'] }}</td>
                     <td><span class="status-new">{{ req['status'] }}</span></td>
+                    
+                    <td>
+                        {% if req['date'] < today %}
+                            
+                            {% if req['review'] %}
+                                <div style="font-size: 14px;">
+                                    <span style="color: #f1c40f;">
+                                        {% for _ in range(req['rating']) %}⭐{% endfor %}
+                                    </span>
+                                    <p style="margin: 5px 0 0 0; font-style: italic; color: #555;">
+                                        "{{ req['review'] }}"
+                                    </p>
+                                </div>
+                            {% else %}
+                                <form action="/request/review/{{ req['id'] }}" method="POST" style="display: flex; flex-direction: column; gap: 5px; max-width: 250px;">
+                                    <select name="rating" required style="padding: 3px;">
+                                        <option value="5">5 звезд (Отлично)</option>
+                                        <option value="4">4 звезды (Хорошо)</option>
+                                        <option value="3">3 звезды (Нормально)</option>
+                                        <option value="2">2 звезды (Плохо)</option>
+                                        <option value="1">1 звезда (Ужасно)</option>
+                                    </select>
+                                    <textarea name="review" placeholder="Ваш отзыв..." required style="padding: 5px; height: 40px; resize: none;"></textarea>
+                                    <button type="submit" style="background-color: #3498db; color: white; border: none; padding: 5px; cursor: pointer; font-size: 12px;">Оставить отзыв</button>
+                                </form>
+                            {% endif %}
+
+                        {% else %}
+                            <span style="color: #7f8c8d; font-size: 13px;">Ожидает старта</span>
+                        {% endif %}
+                    </td>
+                    
                 </tr>
                 {% endfor %}
             </tbody>

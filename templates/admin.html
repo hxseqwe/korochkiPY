@@ -3,67 +3,79 @@
 {% block title %}Панель администратора{% endblock %}
 
 {% block content %}
-    <h2>Панель администратора (Все заявки системы)</h2>
-    
-    {% if requests %}
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Студент</th>
-                    <th>Курс</th>
-                    <th>Дата старта</th>
-                    <th>Оплата</th>
-                    <th>Статус и управление</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for req in requests %}
-                <tr>
-                    <td>{{ req['id'] }}</td>
-                    <td><b>{{ req['fio'] }}</b></td>
-                    <td>{{ req['course'] }}</td>
-                    <td>{{ req['date'] }}</td>
-                    <td>{{ req['pay'] }}</td>
-                    
-                    <td>
-                        <div style="margin-bottom: 8px;">
-                            <span class="{% if req['status'] == 'новая' %}status-new{% elif req['status'] == 'на рассмотрении' %}status-process{% elif req['status'] == 'подтверждена' %}status-approved{% else %}status-rejected{% endif %}">
-                                {{ req['status'] }}
+    <h2>Панель администратора</h2>
+    <h3>Все заявки в системе</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Студент</th>
+                <th>Курс</th>
+                <th>Дата старта</th>
+                <th>Оплата</th>
+                <th>Текущий статус</th>
+                <th>Отзыв и оценка</th>
+                <th>Управление статусом</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req['id'] }}</td>
+                <td><b>{{ req['fio'] }}</b></td>
+                <td>{{ req['course'] }}</td>
+                <td>{{ req['date'] }}</td>
+                <td>{{ req['pay'] }}</td>
+                
+                <td>
+                    {% if req['status'] == 'новая' %}
+                        <span style="font-weight: bold; color: #3498db;">новая</span>
+                    {% elif req['status'] == 'на рассмотрении' %}
+                        <span style="font-weight: bold; color: #f39c12;">на рассмотрении</span>
+                    {% elif req['status'] == 'подтверждена' %}
+                        <span style="font-weight: bold; color: #2ecc71;">подтверждена</span>
+                    {% else %}
+                        <span style="font-weight: bold; color: #e74c3c;">{{ req['status'] }}</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if req['review'] %}
+                        <div style="font-size: 14px; max-width: 200px;">
+                            <span style="color: #f1c40f;">
+                                {% for _ in range(req['rating']) %}⭐{% endfor %}
                             </span>
+                            <p style="margin: 3px 0 0 0; font-style: italic; color: #555; font-size: 13px;">
+                                "{{ req['review'] }}"
+                            </p>
                         </div>
+                    {% else %}
+                        <span style="color: #95a5a6; font-size: 13px;">Нет отзыва</span>
+                    {% endif %}
+                </td>
 
-                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-                            {% if req['status'] == 'новая' %}
-                                <form action="/admin/status/{{ req['id'] }}" method="POST" style="margin:0;">
-                                    <input type="hidden" name="status" value="на рассмотрении">
-                                    <button type="submit" style="background-color: #f39c12; padding: 5px 10px; margin:0; font-size: 12px; width: auto;">Рассмотреть</button>
-                                </form>
+                <td>
+                    <form action="/admin/status/{{ req['id'] }}" method="POST" style="display: inline-flex; gap: 5px;">
+                        <select name="status" style="padding: 2px;">
+                            <option value="на рассмотрении" {% if req['status'] == 'на рассмотрении' %}selected{% endif %}>На рассмотрении</option>
+                            <option value="подтверждена" {% if req['status'] == 'подтверждена' %}selected{% endif %}>Подтвердить</option>
+                            <option value="отклонена" {% if req['status'] == 'отклонена' %}selected{% endif %}>Отклонить</option>
+                        </select>
+                        <button type="submit" style="padding: 2px 5px; cursor: pointer;">ОК</button>
+                    </form>
+                </td>
 
-                                <form action="/admin/delete/{{ req['id'] }}" method="POST" style="margin:0;" onsubmit="return confirm('Удалить эту заявку навсегда?');">
-                                    <button type="submit" style="background-color: #95a5a6; padding: 5px 10px; margin:0; font-size: 12px; width: auto;">Удалить</button>
-                                </form>
-                            {% endif %}
-
-                            {% if req['status'] == 'на рассмотрении' %}
-                                <form action="/admin/status/{{ req['id'] }}" method="POST" style="margin:0;">
-                                    <input type="hidden" name="status" value="подтверждена">
-                                    <button type="submit" style="background-color: #2ecc71; padding: 5px 10px; margin:0; font-size: 12px; width: auto;">Подтвердить</button>
-                                </form>
-
-                                <form action="/admin/status/{{ req['id'] }}" method="POST" style="margin:0;">
-                                    <input type="hidden" name="status" value="отклонена">
-                                    <button type="submit" style="background-color: #e74c3c; padding: 5px 10px; margin:0; font-size: 12px; width: auto;">Отклонить</button>
-                                </form>
-                            {% endif %}
-                        </div>
-                    </td>
-                     
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p>В системе пока нет зарегистрированных заявок.</p>
-    {% endif %}
+                <td>
+                    <form action="/admin/delete/{{ req['id'] }}" method="POST" style="display: inline;">
+                        <button type="submit" style="background-color: #e74c3c; color: white; border: none; padding: 3px 7px; cursor: pointer; border-radius: 3px;">
+                            Удалить
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 {% endblock %}

@@ -32,7 +32,9 @@ def init_db():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL, course TEXT NOT NULL,
         date TEXT NOT NULL, pay TEXT NOT NULL,
-        status TEXT DEFAULT "новая", review TEXT,
+        status TEXT DEFAULT "новая",
+        review TEXT, 
+        rating INTEGER,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
     """)
@@ -52,12 +54,9 @@ def register():
     err = ""
     if request.method == "POST":
         l, p, f, ph, e = [request.form.get(k, "").strip() for k in ("login", "password", "fio", "phone", "email")]
-        if l.lower() == "admin": err = "логин 'админ' зарезервирован для системы"
-        elif not re.fullmatch(r"[A-Za-z0-9]{6,}", l): err = "логин минимум 6 символов латиницы и цифр"
-        elif len(p) < 8: err = "пароль минимум 8 символов"
-        elif not re.fullmatch(r"[А-Яа-яЁё ]+", f): err = "фио ток кириллица"
-        elif not re.fullmatch(r"8\(\d{3}\)\d{3}-\d{2}-\d{2}", ph): err = "номер в формате 8(ххх)ххх-хх-хх"
-        elif not re.fullmatch(r"[^@]+@[^@]+\.[^@]+", e): err = "некоректный емайл"
+        
+        if l.lower() == "admin": 
+            err = "логин 'админ' зарезервирован для системы"
         else:
             try:
                 db = get_db()
@@ -78,7 +77,7 @@ def login():
     err = ""
     if request.method == "POST":
         l, p = request.form.get("login", "").strip(), request.form.get("password", "").strip()
-        if l == "Admin" and p == "123123123":
+        if l == "admin" and p == "123123123":
             session.clear()
             session["admin"] = True
             return redirect("/admin")
@@ -120,13 +119,26 @@ def view_requests():
     db, uid = get_db(), session["user"]
     u = db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
     reqs = db.execute("SELECT * FROM requests WHERE user_id=?", (uid,)).fetchall()
-    return render_template("requests.html", user=u, requests=reqs)
+    today = datetime.today().strftime("%Y-%m-%d")
+    return render_template("requests.html", user=u, requests=reqs, today=today)
 
 @app.route("/admin")
 @auth_required("admin")
 def admin_panel():
     reqs = get_db().execute("SELECT r.*, u.fio FROM requests r JOIN users u ON r.user_id = u.id").fetchall()
     return render_template("admin.html", requests=reqs)
+
+@app.route("/request/review/<int:req_id>", methods=["POST"])
+@auth_required("user")
+def leave_review(req_id):
+    review = request.form.get("review", "").strip()
+    rating = request.form.get("rating")
+    
+    db = get_db()
+    db.execute("UPDATE requests SET review = ?, rating = ? WHERE id = ? AND user_id = ?", 
+               (review, rating, req_id, session["user"]))
+    db.commit()
+    return redirect("/requests")
 
 @app.route("/admin/status/<int:req_id>", methods=["POST"])
 @auth_required("admin")
