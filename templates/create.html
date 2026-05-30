@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Новая заявка{% endblock %}
+
+{% block content %}
+    <h2>Запись на курс</h2>
+    <p>Оформление заявки для: <b>{{ user['fio'] }}</b></p>
+
+    {% if err %}
+        <div class="error">{{ err }}</div>
+    {% endif %}
+
+    <form method="POST">
+        <label>Название обучающего курса:</label>
+        <input type="text" name="course" placeholder="Например: Веб-разработка на Python" required>
+
+        <label>Желаемая дата начала:</label>
+        <input type="date" name="date" required>
+
+        <label>Предпочтительный способ оплаты:</label>
+        <select name="pay" required>
+            <option value="">-- Выберите вариант --</option>
+            <option value="Наличными">Наличными</option>
+            <option value="Перевод по номеру телефона">Перевод по номеру телефона</option>
+        </select>
+
+        <button type="submit">Оформить заявку</button>
+    </form>
+{% endblock %}

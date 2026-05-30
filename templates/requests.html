@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заявки{% endblock %}
+
+{% block content %}
+    <h2>Личный кабинет</h2>
+    <p>Добро пожаловать, <b>{{ user['fio'] }}</b>!</p>
+    
+    <h3>Ваши заявки на курсы</h3>
+    
+    {% if requests %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Курс</th>
+                    <th>Дата начала</th>
+                    <th>Способ оплаты</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr>
+                    <td><b>{{ req['course'] }}</b></td>
+                    <td>{{ req['date'] }}</td>
+                    <td>{{ req['pay'] }}</td>
+                    <td><span class="status-new">{{ req['status'] }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>У вас пока нет ни одной заявки. <a href="/create">Самое время создать первую!</a></p>
+    {% endif %}
+{% endblock %}

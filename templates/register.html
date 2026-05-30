@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+    <h2>Регистрация нового пользователя</h2>
+    
+    {% if err %}
+        <div class="error">{{ err }}</div>
+    {% endif %}
+
+    <form method="POST">
+        <label>Логин:</label>
+        <input type="text" name="login" placeholder="Минимум 6 символов (латиница и цифры)" required>
+        
+        <label>Пароль:</label>
+        <input type="password" name="password" placeholder="Минимум 8 символов" required>
+        
+        <label>ФИО:</label>
+        <input type="text" name="fio" placeholder="Только русские буквы" required>
+        
+        <label>Телефон:</label>
+        <input type="text" name="phone" placeholder="8(XXX)XXX-XX-XX" required>
+        
+        <label>Email:</label>
+        <input type="email" name="email" placeholder="example@mail.com" required>
+        
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+{% endblock %}
